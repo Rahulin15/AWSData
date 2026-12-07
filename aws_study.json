@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "schemaVersion": 2,
+  "version": 3,
+  "schemaVersion": 3,
   "minAppVersion": "1.1",
   "updatedAt": "2026-12-07",
   "title": "AWS for Technology Architects",
@@ -9490,6 +9490,72 @@
           "ECS on Fargate if you prefer containers",
           "Aurora if you need complex relational queries"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Users",
+            "nodes": [
+              {
+                "label": "Mobile app",
+                "icon": "iphone"
+              }
+            ]
+          },
+          {
+            "label": "Edge and sign-in",
+            "nodes": [
+              {
+                "label": "CloudFront",
+                "service": "cloudfront"
+              },
+              {
+                "label": "Cognito",
+                "service": "cognito"
+              }
+            ]
+          },
+          {
+            "label": "API",
+            "nodes": [
+              {
+                "label": "API Gateway",
+                "service": "apigateway"
+              }
+            ]
+          },
+          {
+            "label": "Compute",
+            "nodes": [
+              {
+                "label": "Lambda (API)",
+                "service": "lambda"
+              },
+              {
+                "label": "Lambda (thumbnails)",
+                "service": "lambda"
+              }
+            ]
+          },
+          {
+            "label": "Data",
+            "nodes": [
+              {
+                "label": "S3 photos",
+                "service": "s3"
+              },
+              {
+                "label": "DynamoDB metadata",
+                "service": "dynamodb"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Phones upload straight to S3 with a presigned URL from the API Lambda.",
+          "The S3 upload event triggers the thumbnail Lambda.",
+          "CloudFront serves photos and thumbnails from Indian edge locations."
+        ]
       }
     },
     {
@@ -9549,6 +9615,78 @@
           "Aurora MySQL for faster failover and more replicas",
           "Containerize on ECS later"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Users",
+            "nodes": [
+              {
+                "label": "Browsers",
+                "icon": "globe"
+              }
+            ]
+          },
+          {
+            "label": "DNS and protection",
+            "nodes": [
+              {
+                "label": "Route 53",
+                "service": "route53"
+              },
+              {
+                "label": "AWS WAF",
+                "service": "waf"
+              }
+            ]
+          },
+          {
+            "label": "Public subnets",
+            "nodes": [
+              {
+                "label": "Application Load Balancer",
+                "service": "elb"
+              }
+            ]
+          },
+          {
+            "label": "Private app subnets",
+            "nodes": [
+              {
+                "label": "EC2 Auto Scaling group",
+                "service": "autoscaling"
+              }
+            ]
+          },
+          {
+            "label": "Private data subnets",
+            "nodes": [
+              {
+                "label": "ElastiCache",
+                "service": "elasticache"
+              },
+              {
+                "label": "RDS Multi-AZ",
+                "service": "rds"
+              }
+            ]
+          }
+        ],
+        "bands": [
+          {
+            "label": "Network",
+            "nodes": [
+              {
+                "label": "VPC across 3 AZs",
+                "service": "vpc"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Every tier spans at least two Availability Zones.",
+          "Security groups chain: ALB to app tier to cache and database."
+        ]
       }
     },
     {
@@ -9600,6 +9738,68 @@
           "SNS + SQS fan-out for simpler routing",
           "Kinesis if you need ordered replayable history"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Producers",
+            "nodes": [
+              {
+                "label": "Order service",
+                "icon": "cart.fill"
+              }
+            ]
+          },
+          {
+            "label": "Routing",
+            "nodes": [
+              {
+                "label": "EventBridge bus",
+                "service": "eventbridge"
+              }
+            ]
+          },
+          {
+            "label": "Buffer",
+            "nodes": [
+              {
+                "label": "SQS queue + DLQ",
+                "service": "sqs"
+              }
+            ]
+          },
+          {
+            "label": "Workers",
+            "nodes": [
+              {
+                "label": "Lambda",
+                "service": "lambda"
+              }
+            ]
+          },
+          {
+            "label": "Workflow",
+            "nodes": [
+              {
+                "label": "Step Functions",
+                "service": "stepfunctions"
+              }
+            ]
+          },
+          {
+            "label": "State",
+            "nodes": [
+              {
+                "label": "DynamoDB",
+                "service": "dynamodb"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "EventBridge rules fan the OrderPlaced event out to each consumer's queue.",
+          "Step Functions runs payment, stock and shipping steps with retries and compensation."
+        ]
       }
     },
     {
@@ -9649,6 +9849,63 @@
         ],
         "alternatives": [
           "Kinesis Data Streams + Flink for real-time aggregation"
+        ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Sources",
+            "nodes": [
+              {
+                "label": "Web and app clicks",
+                "icon": "cursorarrow.click.2"
+              }
+            ]
+          },
+          {
+            "label": "Ingest",
+            "nodes": [
+              {
+                "label": "Kinesis",
+                "service": "kinesis"
+              }
+            ]
+          },
+          {
+            "label": "Store",
+            "nodes": [
+              {
+                "label": "S3 data lake",
+                "service": "s3"
+              }
+            ]
+          },
+          {
+            "label": "Catalog and ETL",
+            "nodes": [
+              {
+                "label": "Glue",
+                "service": "glue"
+              }
+            ]
+          },
+          {
+            "label": "Analyse",
+            "nodes": [
+              {
+                "label": "Athena",
+                "service": "athena"
+              },
+              {
+                "label": "Redshift",
+                "service": "redshift"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Raw, cleaned and curated zones live in separate S3 prefixes, stored as Parquet.",
+          "Athena for ad hoc SQL; Redshift for dashboards and heavy joins."
         ]
       }
     },
@@ -9705,6 +9962,81 @@
         "alternatives": [
           "Hand-built Organizations with StackSets for maximum flexibility"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "People",
+            "nodes": [
+              {
+                "label": "Engineers",
+                "icon": "person.3.fill"
+              }
+            ]
+          },
+          {
+            "label": "Sign-in",
+            "nodes": [
+              {
+                "label": "IAM Identity Center",
+                "service": "iam"
+              }
+            ]
+          },
+          {
+            "label": "Governance",
+            "nodes": [
+              {
+                "label": "Control Tower",
+                "service": "controltower"
+              },
+              {
+                "label": "Organizations + SCPs",
+                "service": "organizations"
+              }
+            ]
+          },
+          {
+            "label": "Accounts",
+            "nodes": [
+              {
+                "label": "Security",
+                "icon": "lock.shield.fill"
+              },
+              {
+                "label": "Log archive",
+                "icon": "archivebox.fill"
+              },
+              {
+                "label": "Workloads",
+                "icon": "square.stack.3d.up.fill"
+              }
+            ]
+          }
+        ],
+        "bands": [
+          {
+            "label": "Org-wide guardrails",
+            "nodes": [
+              {
+                "label": "CloudTrail",
+                "service": "cloudtrail"
+              },
+              {
+                "label": "GuardDuty",
+                "service": "guardduty"
+              },
+              {
+                "label": "Security Hub",
+                "service": "securityhub"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Organization trail sends every account's logs to the log archive account.",
+          "GuardDuty and Security Hub are administered from the security account."
+        ]
       }
     },
     {
@@ -9756,6 +10088,73 @@
           "DynamoDB global tables for a NoSQL design",
           "Pilot light if RTO can be an hour"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Users",
+            "nodes": [
+              {
+                "label": "Payment clients",
+                "icon": "creditcard.fill"
+              }
+            ]
+          },
+          {
+            "label": "DNS failover",
+            "nodes": [
+              {
+                "label": "Route 53",
+                "service": "route53"
+              }
+            ]
+          },
+          {
+            "label": "Primary Region",
+            "nodes": [
+              {
+                "label": "App Auto Scaling",
+                "service": "autoscaling"
+              },
+              {
+                "label": "Aurora writer",
+                "service": "aurora"
+              }
+            ]
+          },
+          {
+            "label": "DR Region",
+            "nodes": [
+              {
+                "label": "Aurora secondary",
+                "service": "aurora"
+              },
+              {
+                "label": "App (scaled down)",
+                "service": "autoscaling"
+              }
+            ]
+          }
+        ],
+        "bands": [
+          {
+            "label": "Protect and watch",
+            "nodes": [
+              {
+                "label": "AWS Backup",
+                "service": "backup"
+              },
+              {
+                "label": "CloudWatch",
+                "service": "cloudwatch"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Aurora Global Database replicates to the DR Region, typically in under a second.",
+          "On failover, promote the secondary and scale out the DR app tier."
+        ]
       }
     },
     {
@@ -9805,6 +10204,71 @@
         ],
         "alternatives": [
           "AWS Cloud WAN for multi-Region global networks"
+        ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "On-premises",
+            "nodes": [
+              {
+                "label": "Data center A",
+                "icon": "building.2.fill"
+              },
+              {
+                "label": "Data center B",
+                "icon": "building.2.fill"
+              }
+            ]
+          },
+          {
+            "label": "Links",
+            "nodes": [
+              {
+                "label": "Direct Connect (2 locations)",
+                "service": "directconnect"
+              }
+            ]
+          },
+          {
+            "label": "Hub",
+            "nodes": [
+              {
+                "label": "Transit Gateway",
+                "service": "transitgateway"
+              }
+            ]
+          },
+          {
+            "label": "Spokes",
+            "nodes": [
+              {
+                "label": "40 workload VPCs",
+                "service": "vpc"
+              },
+              {
+                "label": "Shared services VPC",
+                "service": "vpc"
+              }
+            ]
+          },
+          {
+            "label": "Shared services",
+            "nodes": [
+              {
+                "label": "Route 53 Resolver",
+                "service": "route53"
+              },
+              {
+                "label": "PrivateLink endpoints",
+                "service": "privatelink"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Transit Gateway route tables separate prod, non-prod and shared traffic.",
+          "Site-to-Site VPN over the internet is the backup path."
         ]
       }
     },
@@ -9860,6 +10324,69 @@
         "alternatives": [
           "Private APIs over PrivateLink for partners with AWS accounts"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Callers",
+            "nodes": [
+              {
+                "label": "Partners",
+                "icon": "person.2.badge.key.fill"
+              }
+            ]
+          },
+          {
+            "label": "Filter",
+            "nodes": [
+              {
+                "label": "AWS WAF",
+                "service": "waf"
+              }
+            ]
+          },
+          {
+            "label": "Front door",
+            "nodes": [
+              {
+                "label": "API Gateway",
+                "service": "apigateway"
+              },
+              {
+                "label": "Cognito (client credentials)",
+                "service": "cognito"
+              }
+            ]
+          },
+          {
+            "label": "Backend",
+            "nodes": [
+              {
+                "label": "Lambda",
+                "service": "lambda"
+              }
+            ]
+          }
+        ],
+        "bands": [
+          {
+            "label": "Audit and monitoring",
+            "nodes": [
+              {
+                "label": "CloudWatch",
+                "service": "cloudwatch"
+              },
+              {
+                "label": "CloudTrail",
+                "service": "cloudtrail"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Usage plans and API keys set per-partner rate limits and quotas.",
+          "Cognito issues OAuth tokens; API Gateway validates them before Lambda runs."
+        ]
       }
     },
     {
@@ -9914,6 +10441,69 @@
         "alternatives": [
           "EKS with Auto Mode if Kubernetes is the standard"
         ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "Users",
+            "nodes": [
+              {
+                "label": "Clients",
+                "icon": "globe"
+              }
+            ]
+          },
+          {
+            "label": "Entry",
+            "nodes": [
+              {
+                "label": "Application Load Balancer",
+                "service": "elb"
+              }
+            ]
+          },
+          {
+            "label": "Services",
+            "nodes": [
+              {
+                "label": "ECS services",
+                "service": "ecs"
+              },
+              {
+                "label": "Fargate tasks",
+                "service": "fargate"
+              }
+            ]
+          },
+          {
+            "label": "Config",
+            "nodes": [
+              {
+                "label": "Secrets Manager",
+                "service": "secretsmanager"
+              }
+            ]
+          }
+        ],
+        "bands": [
+          {
+            "label": "Delivery pipeline",
+            "nodes": [
+              {
+                "label": "CodePipeline",
+                "service": "codepipeline"
+              },
+              {
+                "label": "ECR images",
+                "service": "ecr"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Each microservice is an ECS service with its own target group and path rule.",
+          "The pipeline builds an image, pushes to ECR and runs a blue/green deployment."
+        ]
       }
     },
     {
@@ -9963,6 +10553,58 @@
         ],
         "alternatives": [
           "Move spiky services to Lambda or Fargate Spot"
+        ]
+      },
+      "diagram": {
+        "tiers": [
+          {
+            "label": "1. Find",
+            "nodes": [
+              {
+                "label": "Cost Explorer",
+                "service": "cost"
+              },
+              {
+                "label": "CloudWatch metrics",
+                "service": "cloudwatch"
+              }
+            ]
+          },
+          {
+            "label": "2. Right-size",
+            "nodes": [
+              {
+                "label": "EC2",
+                "service": "ec2"
+              },
+              {
+                "label": "RDS",
+                "service": "rds"
+              }
+            ]
+          },
+          {
+            "label": "3. Remove waste",
+            "nodes": [
+              {
+                "label": "VPC endpoints",
+                "service": "privatelink"
+              }
+            ]
+          },
+          {
+            "label": "4. Commit",
+            "nodes": [
+              {
+                "label": "Savings Plans",
+                "service": "cost"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Right-size before buying Savings Plans, or you commit to waste.",
+          "Gateway endpoints for S3 and DynamoDB remove NAT data processing charges."
         ]
       }
     }
@@ -10192,6 +10834,267 @@
               ],
               "explanation": "Lambda is serverless compute.",
               "domain": 2,
+              "answer": 1
+            }
+          ]
+        },
+        {
+          "id": "clf-c02-p2",
+          "title": "Practice Paper 2",
+          "questions": [
+            {
+              "q": "Which advantage of cloud computing describes deploying an application in several Regions around the world in minutes?",
+              "options": [
+                "Go global in minutes",
+                "Stop guessing capacity",
+                "Benefit from massive economies of scale",
+                "Stop spending money running data centers"
+              ],
+              "explanation": "AWS Regions let you reach users worldwide quickly, without building data centers.",
+              "domain": 0,
+              "answer": 0
+            },
+            {
+              "q": "A company moves an on-premises application to Amazon EC2 without changing its code. Which migration strategy is this?",
+              "options": [
+                "Refactor",
+                "Rehost (lift and shift)",
+                "Replatform",
+                "Retire"
+              ],
+              "explanation": "Rehosting moves the application as it is. Replatform makes small optimizations; refactor redesigns it.",
+              "domain": 0,
+              "answer": 1
+            },
+            {
+              "q": "Which Well-Architected pillar focuses on using computing resources efficiently as demand changes?",
+              "options": [
+                "Reliability",
+                "Operational Excellence",
+                "Performance Efficiency",
+                "Sustainability"
+              ],
+              "explanation": "Performance Efficiency is about choosing and evolving the right resources for the workload.",
+              "domain": 0,
+              "answer": 2
+            },
+            {
+              "q": "Which TWO are business outcomes the AWS Cloud Adoption Framework (AWS CAF) aims to improve? (Choose two)",
+              "options": [
+                "Reduced business risk",
+                "Increased operational efficiency",
+                "Free Reserved Instances",
+                "Automatic code refactoring",
+                "Exemption from compliance audits"
+              ],
+              "explanation": "AWS CAF targets reduced business risk, better ESG performance, revenue growth and operational efficiency.",
+              "domain": 0,
+              "answers": [
+                0,
+                1
+              ],
+              "answer": 0
+            },
+            {
+              "q": "Which term describes automatically adding or removing resources to match demand?",
+              "options": [
+                "Elasticity",
+                "Durability",
+                "Fault isolation",
+                "Data sovereignty"
+              ],
+              "explanation": "Elasticity means capacity follows demand, so you don't pay for idle resources.",
+              "domain": 0,
+              "answer": 0
+            },
+            {
+              "q": "Which practice best protects the AWS account root user?",
+              "options": [
+                "Share the root password with the operations team",
+                "Create access keys for the root user",
+                "Enable MFA on the root user and avoid using it for daily tasks",
+                "Use the root user for all administration"
+              ],
+              "explanation": "Lock the root user away with MFA and use IAM roles or Identity Center users for everyday work.",
+              "domain": 1,
+              "answer": 2
+            },
+            {
+              "q": "Which service detects threats by analyzing CloudTrail events, VPC Flow Logs and DNS logs?",
+              "options": [
+                "Amazon Inspector",
+                "Amazon GuardDuty",
+                "Amazon Macie",
+                "AWS Artifact"
+              ],
+              "explanation": "GuardDuty is the managed threat detection service. Inspector scans for vulnerabilities; Macie finds sensitive data.",
+              "domain": 1,
+              "answer": 1
+            },
+            {
+              "q": "Which service discovers sensitive data such as personal information in Amazon S3?",
+              "options": [
+                "Amazon Macie",
+                "Amazon Detective",
+                "AWS Shield",
+                "AWS WAF"
+              ],
+              "explanation": "Macie uses machine learning and pattern matching to find sensitive data in S3.",
+              "domain": 1,
+              "answer": 0
+            },
+            {
+              "q": "Which TWO are AWS responsibilities under the shared responsibility model? (Choose two)",
+              "options": [
+                "Physical security of data centers",
+                "Configuring security groups",
+                "Maintaining the hardware and global infrastructure",
+                "Encrypting data on the client side",
+                "Managing IAM users"
+              ],
+              "explanation": "AWS secures the cloud itself. Customers configure security groups, IAM and their own encryption choices.",
+              "domain": 1,
+              "answers": [
+                0,
+                2
+              ],
+              "answer": 0
+            },
+            {
+              "q": "Which service records API calls made in an AWS account for auditing?",
+              "options": [
+                "Amazon CloudWatch",
+                "AWS CloudTrail",
+                "AWS Config",
+                "AWS X-Ray"
+              ],
+              "explanation": "CloudTrail logs who did what, when and from where. CloudWatch is for metrics and logs from applications.",
+              "domain": 1,
+              "answer": 1
+            },
+            {
+              "q": "Which service creates and controls encryption keys that many AWS services use to encrypt data?",
+              "options": [
+                "AWS Secrets Manager",
+                "AWS Certificate Manager",
+                "AWS Key Management Service (AWS KMS)",
+                "AWS IAM Identity Center"
+              ],
+              "explanation": "KMS manages keys and integrates with S3, EBS, RDS and many other services.",
+              "domain": 1,
+              "answer": 2
+            },
+            {
+              "q": "Which service is a fully managed NoSQL key-value and document database?",
+              "options": [
+                "Amazon RDS",
+                "Amazon DynamoDB",
+                "Amazon Aurora",
+                "Amazon Redshift"
+              ],
+              "explanation": "DynamoDB is serverless NoSQL with single-digit millisecond performance.",
+              "domain": 2,
+              "answer": 1
+            },
+            {
+              "q": "Which service lets you define and provision AWS infrastructure as code using templates?",
+              "options": [
+                "AWS CloudFormation",
+                "AWS Config",
+                "Amazon Lightsail",
+                "AWS Trusted Advisor"
+              ],
+              "explanation": "CloudFormation creates and updates stacks of resources from YAML or JSON templates.",
+              "domain": 2,
+              "answer": 0
+            },
+            {
+              "q": "A team wants to upload application code and have AWS handle capacity, load balancing and scaling. Which service fits?",
+              "options": [
+                "Amazon EC2",
+                "AWS Elastic Beanstalk",
+                "AWS Outposts",
+                "AWS Snowball"
+              ],
+              "explanation": "Elastic Beanstalk deploys and manages the environment for your code.",
+              "domain": 2,
+              "answer": 1
+            },
+            {
+              "q": "Which service provides a dedicated private network connection from an on-premises data center to AWS?",
+              "options": [
+                "AWS Site-to-Site VPN",
+                "AWS Direct Connect",
+                "Amazon CloudFront",
+                "AWS Global Accelerator"
+              ],
+              "explanation": "Direct Connect is a dedicated link. Site-to-Site VPN is encrypted but runs over the internet.",
+              "domain": 2,
+              "answer": 1
+            },
+            {
+              "q": "Which TWO services can run containers? (Choose two)",
+              "options": [
+                "Amazon ECS",
+                "Amazon EKS",
+                "Amazon S3",
+                "Amazon Route 53",
+                "AWS Budgets"
+              ],
+              "explanation": "ECS and EKS orchestrate containers; both can run on EC2 or on Fargate.",
+              "domain": 2,
+              "answers": [
+                0,
+                1
+              ],
+              "answer": 0
+            },
+            {
+              "q": "Which service is a DNS service that can route traffic away from unhealthy endpoints?",
+              "options": [
+                "Amazon Route 53",
+                "Amazon VPC",
+                "AWS Direct Connect",
+                "Amazon API Gateway"
+              ],
+              "explanation": "Route 53 health checks and failover routing send users to healthy endpoints.",
+              "domain": 2,
+              "answer": 0
+            },
+            {
+              "q": "Which service provides block storage volumes attached to EC2 instances?",
+              "options": [
+                "Amazon S3",
+                "Amazon EFS",
+                "Amazon EBS",
+                "Amazon S3 Glacier"
+              ],
+              "explanation": "EBS volumes are block storage for a single instance (Provisioned IOPS volumes can also use Multi-Attach).",
+              "domain": 2,
+              "answer": 2
+            },
+            {
+              "q": "Which service alerts you when actual or forecasted costs exceed an amount you set?",
+              "options": [
+                "AWS Budgets",
+                "AWS Cost Explorer",
+                "AWS Pricing Calculator",
+                "AWS Trusted Advisor"
+              ],
+              "explanation": "Budgets sends alerts on actual or forecasted spend. Cost Explorer is for analysing past spend.",
+              "domain": 3,
+              "answer": 0
+            },
+            {
+              "q": "Which feature combines billing for multiple AWS accounts so they share volume pricing discounts?",
+              "options": [
+                "Cost allocation tags",
+                "Consolidated billing in AWS Organizations",
+                "AWS Marketplace",
+                "AWS Free Tier"
+              ],
+              "explanation": "Consolidated billing gives one bill and pools usage for volume discounts.",
+              "domain": 3,
               "answer": 1
             }
           ]
@@ -10656,6 +11559,267 @@
               "explanation": "Spot is cheapest for interruptible jobs.",
               "domain": 3,
               "answer": 1
+            }
+          ]
+        },
+        {
+          "id": "saa-c03-p2",
+          "title": "Practice Paper 2",
+          "questions": [
+            {
+              "q": "An application on EC2 must read from a DynamoDB table. What is the most secure way to give it credentials?",
+              "options": [
+                "Store access keys in the application code",
+                "Attach an IAM role to the instance through an instance profile",
+                "Put the root user's keys in environment variables",
+                "Bake access keys into the AMI"
+              ],
+              "explanation": "Instance roles give short-lived credentials that rotate automatically. Never store long-term keys on instances.",
+              "domain": 0,
+              "answer": 1
+            },
+            {
+              "q": "Database credentials must rotate automatically every 30 days with minimal custom code. Use:",
+              "options": [
+                "AWS Secrets Manager with rotation enabled",
+                "A standard Systems Manager Parameter Store parameter",
+                "AWS KMS",
+                "Lambda environment variables"
+              ],
+              "explanation": "Secrets Manager has built-in rotation for RDS, Aurora and other databases.",
+              "domain": 0,
+              "answer": 0
+            },
+            {
+              "q": "A company with many AWS accounts must stop anyone, including account administrators, from disabling CloudTrail. What should it use?",
+              "options": [
+                "An IAM policy in each account",
+                "A service control policy (SCP) in AWS Organizations",
+                "An AWS Config rule",
+                "Amazon GuardDuty"
+              ],
+              "explanation": "SCPs set the maximum permissions for every principal in member accounts. A Config rule only detects the change.",
+              "domain": 0,
+              "answer": 1
+            },
+            {
+              "q": "Which TWO steps ensure an S3 bucket's content can be read only through a CloudFront distribution? (Choose two)",
+              "options": [
+                "Configure origin access control (OAC) on the distribution",
+                "Add a bucket policy allowing only the CloudFront service principal for that distribution",
+                "Make the bucket public",
+                "Enable S3 Transfer Acceleration",
+                "Enable static website hosting"
+              ],
+              "explanation": "OAC signs CloudFront's requests, and the bucket policy allows only that distribution. Keep Block Public Access on.",
+              "domain": 0,
+              "answers": [
+                0,
+                1
+              ],
+              "answer": 0
+            },
+            {
+              "q": "An Application Load Balancer must serve HTTPS with a free public certificate that renews automatically. Use:",
+              "options": [
+                "A self-signed certificate on each instance",
+                "AWS Certificate Manager (ACM)",
+                "AWS KMS",
+                "IAM server certificates uploaded yearly"
+              ],
+              "explanation": "ACM public certificates are free for integrated services such as ALB and CloudFront and renew automatically.",
+              "domain": 0,
+              "answer": 1
+            },
+            {
+              "q": "Web servers must accept HTTPS from the internet, and the database must accept traffic only from the web servers. Best approach?",
+              "options": [
+                "Allow the database port from the web tier's security group ID",
+                "Allow 0.0.0.0/0 in the database network ACL",
+                "Put the database in a public subnet",
+                "Allow all ports from the VPC CIDR"
+              ],
+              "explanation": "Referencing a security group keeps the rule correct as web instances scale in and out.",
+              "domain": 0,
+              "answer": 0
+            },
+            {
+              "q": "A company needs DR with an RPO of minutes and an RTO of tens of minutes at low cost. Only the replicated database runs in the second Region; servers start when needed. Which strategy is this?",
+              "options": [
+                "Backup and restore",
+                "Pilot light",
+                "Warm standby",
+                "Multi-site active/active"
+              ],
+              "explanation": "Pilot light keeps the core (data) live and starts the rest on failover. Warm standby runs a scaled-down full copy.",
+              "domain": 1,
+              "answer": 1
+            },
+            {
+              "q": "Orders must be processed exactly once and in order for each customer. Which service fits?",
+              "options": [
+                "SQS standard queue",
+                "SQS FIFO queue with a message group ID per customer",
+                "SNS standard topic",
+                "S3 event notifications"
+              ],
+              "explanation": "FIFO queues keep order within a message group and remove duplicates.",
+              "domain": 1,
+              "answer": 1
+            },
+            {
+              "q": "Which TWO features let an Aurora cluster survive an AZ failure with fast failover? (Choose two)",
+              "options": [
+                "Aurora Replicas in different AZs",
+                "Aurora storage that keeps six copies across three AZs",
+                "A single instance with daily snapshots",
+                "A larger instance class",
+                "Performance Insights"
+              ],
+              "explanation": "Aurora promotes a replica in another AZ, usually in under a minute, and its storage already spans three AZs.",
+              "domain": 1,
+              "answers": [
+                0,
+                1
+              ],
+              "answer": 0
+            },
+            {
+              "q": "EC2 instances in a stateless web tier sometimes fail. Failed instances must be replaced automatically. What should you do?",
+              "options": [
+                "Email the team from a CloudWatch alarm",
+                "Use an Auto Scaling group with ELB health checks",
+                "Keep a spare AMI to launch manually",
+                "Use a larger instance type"
+              ],
+              "explanation": "With the ELB health check type, Auto Scaling replaces instances the load balancer marks unhealthy.",
+              "domain": 1,
+              "answer": 1
+            },
+            {
+              "q": "Users must be sent to a standby Region automatically if the primary Region becomes unhealthy. Use:",
+              "options": [
+                "Route 53 simple routing",
+                "Route 53 failover routing with health checks",
+                "CloudFront geo restriction",
+                "Weighted routing without health checks"
+              ],
+              "explanation": "Failover routing answers with the secondary record when the primary's health check fails.",
+              "domain": 1,
+              "answer": 1
+            },
+            {
+              "q": "Millions of devices send small records every second. Several consumers must read the same data in order and replay it later. Use:",
+              "options": [
+                "Amazon SQS standard",
+                "Amazon Kinesis Data Streams",
+                "Amazon SNS",
+                "Direct S3 PUT requests"
+              ],
+              "explanation": "Kinesis keeps ordered records per shard for a retention period, and many consumers can read them.",
+              "domain": 2,
+              "answer": 1
+            },
+            {
+              "q": "A DynamoDB table needs microsecond read latency for frequently read items with minimal code changes. Use:",
+              "options": [
+                "DynamoDB Accelerator (DAX)",
+                "DynamoDB global tables",
+                "More read capacity units",
+                "An RDS read replica"
+              ],
+              "explanation": "DAX is an in-memory cache that uses the DynamoDB API.",
+              "domain": 2,
+              "answer": 0
+            },
+            {
+              "q": "A tightly coupled HPC application needs the lowest network latency between instances. Use:",
+              "options": [
+                "A spread placement group",
+                "A cluster placement group",
+                "A partition placement group",
+                "Instances spread across Regions"
+              ],
+              "explanation": "Cluster placement groups pack instances close together in one AZ for low latency and high throughput.",
+              "domain": 2,
+              "answer": 1
+            },
+            {
+              "q": "Users on other continents upload large files to one S3 bucket and uploads are slow. Fastest fix with minimal changes?",
+              "options": [
+                "S3 Cross-Region Replication",
+                "S3 Transfer Acceleration",
+                "A larger EC2 proxy",
+                "AWS Snowball"
+              ],
+              "explanation": "Transfer Acceleration routes uploads through CloudFront edge locations over the AWS network.",
+              "domain": 2,
+              "answer": 1
+            },
+            {
+              "q": "Which TWO improve read scalability for a read-heavy RDS for MySQL database? (Choose two)",
+              "options": [
+                "Add read replicas",
+                "Cache frequent queries in ElastiCache",
+                "Send reads to the standby of a Multi-AZ instance deployment",
+                "Increase storage only",
+                "Turn off automated backups"
+              ],
+              "explanation": "Replicas and caching offload reads. The standby in a Multi-AZ instance deployment can't serve reads.",
+              "domain": 2,
+              "answers": [
+                0,
+                1
+              ],
+              "answer": 0
+            },
+            {
+              "q": "Logs are read often for 30 days, rarely afterwards, and must be kept for 7 years. After a year, retrieval within 12 hours is fine. Most cost-effective?",
+              "options": [
+                "Keep everything in S3 Standard",
+                "Lifecycle: Standard, then Standard-IA at 30 days, then Glacier Deep Archive at 365 days",
+                "Store everything in EBS",
+                "Use S3 One Zone-IA from day one"
+              ],
+              "explanation": "Deep Archive is the cheapest storage class; standard retrieval completes within 12 hours.",
+              "domain": 3,
+              "answer": 1
+            },
+            {
+              "q": "Object access patterns are unknown and change over time. Which storage class cuts cost automatically with no retrieval fees?",
+              "options": [
+                "S3 Standard-IA",
+                "S3 Intelligent-Tiering",
+                "S3 Glacier Flexible Retrieval",
+                "S3 One Zone-IA"
+              ],
+              "explanation": "Intelligent-Tiering moves objects between tiers based on access, for a small monitoring fee.",
+              "domain": 3,
+              "answer": 1
+            },
+            {
+              "q": "A company runs EC2, Fargate and Lambda with steady overall spend and wants to change instance families and Regions freely. Best pricing option?",
+              "options": [
+                "Standard Reserved Instances",
+                "Compute Savings Plans",
+                "EC2 Instance Savings Plans",
+                "Spot Instances only"
+              ],
+              "explanation": "Compute Savings Plans apply across EC2, Fargate and Lambda in any Region and instance family.",
+              "domain": 3,
+              "answer": 1
+            },
+            {
+              "q": "Development and test EC2 instances are only used during office hours. How can you cut cost the most?",
+              "options": [
+                "Stop them outside office hours with scheduled automation",
+                "Buy 3-year Reserved Instances",
+                "Move them to Dedicated Hosts",
+                "Use larger instances to finish faster"
+              ],
+              "explanation": "Stopped instances aren't billed for compute, which cuts roughly two-thirds of the hours.",
+              "domain": 3,
+              "answer": 0
             }
           ]
         }
